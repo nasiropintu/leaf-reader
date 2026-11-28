@@ -72,10 +72,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.2.0' }}
-          releaseName: 'Leaf v1.2.0'
+          tagName: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.2.1' }}
+          releaseName: 'Leaf v1.2.1'
           releaseBody: |
-            ## 🍃 Leaf v1.2.0 — Native Desktop & Mobile Release
+            ## 🍃 Leaf v1.2.1 — Native Desktop & Mobile Release
 
             **Crafted with ❤️ by NasirPintu** • 100% Free, Private-by-Design, Local-First Document Reader.
 
@@ -87,10 +87,9 @@ jobs:
             - **macOS:** `.dmg` (Universal binary for Apple Silicon M-series & Intel)
             - **Linux:** `.AppImage` (Universal standalone) & `.deb` (Debian / Ubuntu)
 
-            ### What's new in v1.2.0
-            - A redesigned Markdown reading canvas with formatted headings, links, lists, tables, quotes, and code blocks.
-            - Read view is the default; switch to Original to inspect the Markdown source.
-            - Markdown rendering runs locally using the existing renderer, with no upload or added service.
+            ### What's new in v1.2.1
+            - Fixed scrolling in the Markdown reader's full-view mode.
+            - Full-view controls now follow the selected Paper, Sepia, Night, or Contrast theme.
           releaseDraft: ${{ inputs.draft || false }}
           prerelease: ${{ inputs.prerelease || false }}
           args: ${{ matrix.args }}
@@ -184,7 +183,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="${{ github.ref_type == 'tag' && github.ref_name || 'v1.2.0' }}"
+          TAG="${{ github.ref_type == 'tag' && github.ref_name || 'v1.2.1' }}"
           echo "Uploading APK to release $TAG..."
           gh release upload "$TAG" build-artifacts/leaf-reader-android-arm64.apk --clobber || \
           gh release create "$TAG" build-artifacts/leaf-reader-android-arm64.apk --title "Leaf $TAG" --notes "Leaf $TAG Native Release"
