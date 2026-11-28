@@ -724,6 +724,12 @@ button:disabled { cursor: not-allowed; }
 .reader-theme--paper {
   --canvas: #e8f1f5;
   --surface: #ffffff;
+  --focus-chrome: rgba(249, 251, 252, .96);
+  --focus-chrome-border: rgba(217, 228, 233, .9);
+  --focus-chrome-text: #597488;
+  --focus-chrome-hover: #ffffff;
+  --focus-chrome-hover-border: #d8e4e9;
+  --focus-chrome-shadow: 0 14px 40px rgba(18, 35, 48, .18), 0 2px 8px rgba(18, 35, 48, .07);
 }
 
 .reader-theme--sepia {
@@ -732,6 +738,12 @@ button:disabled { cursor: not-allowed; }
   --muted: #796853;
   --line: #dfd1b9;
   --surface: #faf3e6;
+  --focus-chrome: rgba(248, 241, 226, .97);
+  --focus-chrome-border: rgba(223, 208, 183, .95);
+  --focus-chrome-text: #70583f;
+  --focus-chrome-hover: #fdf8ee;
+  --focus-chrome-hover-border: #d8c5a7;
+  --focus-chrome-shadow: 0 14px 40px rgba(78, 59, 38, .18);
   background: #f2e9d8 !important;
 }
 .reader-theme--sepia .app-header {
@@ -775,6 +787,12 @@ button:disabled { cursor: not-allowed; }
   --muted: #758b9b;
   --line: #2b3945;
   --surface: #1a232c;
+  --focus-chrome: rgba(26, 35, 44, .97);
+  --focus-chrome-border: rgba(255, 255, 255, .14);
+  --focus-chrome-text: #b8cbd8;
+  --focus-chrome-hover: #25333f;
+  --focus-chrome-hover-border: #3a4c59;
+  --focus-chrome-shadow: 0 16px 45px rgba(0, 0, 0, .48);
   background: #12181f !important;
 }
 .reader-theme--night .app-header {
@@ -831,6 +849,19 @@ button:disabled { cursor: not-allowed; }
 .reader-theme--night .search-box input {
   color: #d6e4ee;
 }
+.reader-theme--sepia .search-box {
+  color: #796853;
+  border-color: #dfd1b9;
+  background: #fdf8ee;
+}
+.reader-theme--sepia .search-box input { color: #3b3024; }
+.reader-theme--contrast .search-box {
+  color: #ddd;
+  border-color: #555;
+  background: #111;
+}
+.reader-theme--contrast .search-box input { color: #fff; }
+.reader-theme--contrast .search-box input::placeholder { color: #aaa; }
 .reader-theme--night .page-status input {
   background: #18222b;
   border-color: #2d3e4c;
@@ -843,6 +874,12 @@ button:disabled { cursor: not-allowed; }
   --muted: #a3a3a3;
   --line: #333333;
   --surface: #111111;
+  --focus-chrome: rgba(12, 12, 12, .98);
+  --focus-chrome-border: #555555;
+  --focus-chrome-text: #ffffff;
+  --focus-chrome-hover: #222222;
+  --focus-chrome-hover-border: #888888;
+  --focus-chrome-shadow: 0 14px 40px rgba(0, 0, 0, .75);
   background: #000000 !important;
 }
 .reader-theme--contrast .app-header {
@@ -965,6 +1002,16 @@ button:disabled { cursor: not-allowed; }
   margin: 0 !important;
 }
 
+/* Zen/fullscreen locks the page to the viewport, so its Markdown canvas must scroll itself. */
+.app-shell.is-zen-mode .active-document--markdown .reader-stage,
+.app-shell.is-fullscreen .active-document--markdown .reader-stage {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior-y: contain;
+  touch-action: pan-y;
+  scrollbar-gutter: stable;
+}
+
 /* Floating Auto-Hiding Toolbar in Fullscreen/Zen Mode */
 .app-shell.is-zen-mode .reader-toolbar,
 .app-shell.is-fullscreen .reader-toolbar {
@@ -978,30 +1025,39 @@ button:disabled { cursor: not-allowed; }
   min-height: 50px !important;
   padding: 6px 12px !important;
   border-radius: 14px !important;
-  border: 1px solid rgba(217, 228, 233, 0.9) !important;
-  background: rgba(249, 251, 252, 0.94) !important;
+  border: 1px solid var(--focus-chrome-border) !important;
+  color: var(--focus-chrome-text) !important;
+  background: var(--focus-chrome) !important;
   backdrop-filter: blur(20px) !important;
-  box-shadow: 0 14px 40px rgba(18, 35, 48, 0.22), 0 2px 8px rgba(18, 35, 48, 0.08) !important;
+  box-shadow: var(--focus-chrome-shadow) !important;
   transition: opacity 0.26s ease, transform 0.26s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.26s !important;
 }
 
 .reader-theme--night.is-zen-mode .reader-toolbar,
 .reader-theme--night.is-fullscreen .reader-toolbar {
-  background: rgba(26, 35, 44, 0.94) !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
-  box-shadow: 0 16px 45px rgba(0, 0, 0, 0.55) !important;
+  background: var(--focus-chrome) !important;
+  border-color: var(--focus-chrome-border) !important;
+  box-shadow: var(--focus-chrome-shadow) !important;
 }
 .reader-theme--sepia.is-zen-mode .reader-toolbar,
 .reader-theme--sepia.is-fullscreen .reader-toolbar {
-  background: rgba(248, 241, 226, 0.95) !important;
-  border-color: rgba(223, 208, 183, 0.9) !important;
-  box-shadow: 0 14px 40px rgba(78, 59, 38, 0.2) !important;
+  background: var(--focus-chrome) !important;
+  border-color: var(--focus-chrome-border) !important;
+  box-shadow: var(--focus-chrome-shadow) !important;
 }
 .reader-theme--contrast.is-zen-mode .reader-toolbar,
 .reader-theme--contrast.is-fullscreen .reader-toolbar {
-  background: rgba(17, 17, 17, 0.98) !important;
-  border-color: #444444 !important;
-  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.8) !important;
+  background: var(--focus-chrome) !important;
+  border-color: var(--focus-chrome-border) !important;
+  box-shadow: var(--focus-chrome-shadow) !important;
+}
+.app-shell.is-zen-mode .reader-toolbar .icon-button,
+.app-shell.is-fullscreen .reader-toolbar .icon-button { color: var(--focus-chrome-text); }
+.app-shell.is-zen-mode .reader-toolbar .icon-button:hover:not(:disabled),
+.app-shell.is-fullscreen .reader-toolbar .icon-button:hover:not(:disabled) {
+  color: var(--focus-chrome-text);
+  border-color: var(--focus-chrome-hover-border);
+  background: var(--focus-chrome-hover);
 }
 
 /* Hidden state for auto-hide */
@@ -1023,15 +1079,16 @@ button:disabled { cursor: not-allowed; }
   z-index: 89 !important;
   width: min(92vw, 650px) !important;
   border-radius: 12px !important;
-  border: 1px solid rgba(217, 228, 233, 0.9) !important;
-  background: rgba(249, 251, 252, 0.96) !important;
+  border: 1px solid var(--focus-chrome-border) !important;
+  color: var(--focus-chrome-text) !important;
+  background: var(--focus-chrome) !important;
   backdrop-filter: blur(16px) !important;
-  box-shadow: 0 12px 35px rgba(18, 35, 48, 0.18) !important;
+  box-shadow: var(--focus-chrome-shadow) !important;
 }
 .reader-theme--night.is-zen-mode .search-row,
 .reader-theme--night.is-fullscreen .search-row {
-  background: rgba(26, 35, 44, 0.96) !important;
-  border-color: rgba(255, 255, 255, 0.12) !important;
+  background: var(--focus-chrome) !important;
+  border-color: var(--focus-chrome-border) !important;
 }
 
 .fullscreen-wake-zone {
