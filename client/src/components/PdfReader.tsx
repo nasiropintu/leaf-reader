@@ -362,32 +362,6 @@ export default function PdfReader({
     };
   }, [pdf, mode, page, onPageChange]);
 
-  // Page-by-page mouse wheel scrolling
-  useEffect(() => {
-    if (!pdf || mode !== "page") return;
-    const scrollContainer = viewerRef.current?.closest(".reader-stage") || viewerRef.current;
-    if (!scrollContainer) return;
-
-    let lastWheelTime = 0;
-    const handleWheel = (event: Event) => {
-      const e = event as WheelEvent;
-      if (e.ctrlKey || e.metaKey || Math.abs(e.deltaY) < 25) return;
-      const now = Date.now();
-      if (now - lastWheelTime < 280) return;
-
-      if (e.deltaY > 0 && page < pdf.numPages) {
-        lastWheelTime = now;
-        onPageChange(page + 1);
-      } else if (e.deltaY < 0 && page > 1) {
-        lastWheelTime = now;
-        onPageChange(page - 1);
-      }
-    };
-
-    scrollContainer.addEventListener("wheel", handleWheel as EventListener, { passive: true });
-    return () => scrollContainer.removeEventListener("wheel", handleWheel as EventListener);
-  }, [pdf, mode, page, onPageChange]);
-
   if (loading) return <div className="reader-message" role="status">Preparing your PDF…</div>;
   if (error) return <div className="reader-message reader-message--error" role="alert">{error}</div>;
   if (!pdf) return null;

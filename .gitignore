@@ -112,3 +112,5 @@ temp/
 .manus-starter-init.json
 template.json
 app.config.ts
+*.jks
+*.keystore

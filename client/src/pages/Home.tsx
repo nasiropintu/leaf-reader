@@ -64,9 +64,9 @@ interface Preferences {
 }
 
 const RECENTS_KEY = "leaf.reader.recents.v1";
-const PREFERENCES_KEY = "leaf.reader.preferences.v1";
+const PREFERENCES_KEY = "leaf.reader.preferences.v2";
 const DEFAULT_PREFERENCES: Preferences = {
-  mode: "page",
+  mode: "continuous",
   zoom: 1,
   fitMode: "width",
   theme: "paper",

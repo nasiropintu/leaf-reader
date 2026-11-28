@@ -149,12 +149,32 @@ jobs:
       - name: Build Android APK
         run: |
           pnpm tauri android init --ci
+          if [ -d "src-tauri/icons/android" ]; then
+            cp -r src-tauri/icons/android/mipmap-* src-tauri/gen/android/app/src/main/res/ || true
+          fi
           pnpm tauri android build --apk --target aarch64
 
-      - name: Find and Package APK
+      - name: Sign and Align Android APK
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           mkdir -p build-artifacts
-          find src-tauri/gen/android/app/build/outputs/apk/ -name "*.apk" -exec cp {} build-artifacts/leaf-reader-android-arm64.apk \;
+          BUILD_TOOLS_DIR=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
+          echo "Using Android Build Tools: $BUILD_TOOLS_DIR"
+          RAW_APK=$(find src-tauri/gen/android/app/build/outputs/apk/ -name "*.apk" | head -n 1)
+          test -n "$RAW_APK" || (echo "No APK was produced" && exit 1)
+          echo "Found compiled raw APK: $RAW_APK"
+          test -n "$ANDROID_KEYSTORE_BASE64" || (echo "Missing GitHub secret ANDROID_KEYSTORE_BASE64" && exit 1)
+          test -n "$ANDROID_KEY_ALIAS" || (echo "Missing GitHub secret ANDROID_KEY_ALIAS" && exit 1)
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || (echo "Missing GitHub secret ANDROID_KEYSTORE_PASSWORD" && exit 1)
+          test -n "$ANDROID_KEY_PASSWORD" || (echo "Missing GitHub secret ANDROID_KEY_PASSWORD" && exit 1)
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > release.jks
+          $BUILD_TOOLS_DIR/zipalign -v -p 4 "$RAW_APK" build-artifacts/aligned.apk
+          $BUILD_TOOLS_DIR/apksigner sign --ks release.jks --ks-key-alias "$ANDROID_KEY_ALIAS" --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD --out build-artifacts/leaf-reader-android-arm64.apk build-artifacts/aligned.apk
+          $BUILD_TOOLS_DIR/apksigner verify -v build-artifacts/leaf-reader-android-arm64.apk
           ls -lah build-artifacts/
 
       - name: Upload Android APK Artifact
