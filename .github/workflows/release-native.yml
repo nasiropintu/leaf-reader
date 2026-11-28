@@ -72,10 +72,10 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          tagName: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.1.0' }}
-          releaseName: 'Leaf v1.1.0'
+          tagName: ${{ github.ref_type == 'tag' && github.ref_name || 'v1.2.0' }}
+          releaseName: 'Leaf v1.2.0'
           releaseBody: |
-            ## 🍃 Leaf v1.1.0 — Native Desktop & Mobile Release
+            ## 🍃 Leaf v1.2.0 — Native Desktop & Mobile Release
 
             **Crafted with ❤️ by NasirPintu** • 100% Free, Private-by-Design, Local-First Document Reader.
 
@@ -87,13 +87,10 @@ jobs:
             - **macOS:** `.dmg` (Universal binary for Apple Silicon M-series & Intel)
             - **Linux:** `.AppImage` (Universal standalone) & `.deb` (Debian / Ubuntu)
 
-            ### ⚡ What's New in v1.1.0
-            - 📱 **Android Native App:** Full standalone APK package with authentic NasirPintu Leaf launcher icons.
-            - 🖥️ **Windows Native Window Management:** True native OS titlebar with smooth dragging, native minimize, maximize, and Windows 11 Snap Layouts.
-            - 📄 **Multi-Page PDF Scrolling:** Seamless mouse wheel scrolling and page navigation with nested container resolution.
-            - 📑 **OS File Associations:** Direct launch for PDF, DOCX, XLSX, PPTX, EPUB, TXT, Markdown, and images.
-            - 🔄 **Live File Watcher:** Auto hot-reloads documents when edited externally.
-            - 💾 **100% Offline Persistence:** Stores reading positions and zoom preferences locally.
+            ### What's new in v1.2.0
+            - A redesigned Markdown reading canvas with formatted headings, links, lists, tables, quotes, and code blocks.
+            - Read view is the default; switch to Original to inspect the Markdown source.
+            - Markdown rendering runs locally using the existing renderer, with no upload or added service.
           releaseDraft: ${{ inputs.draft || false }}
           prerelease: ${{ inputs.prerelease || false }}
           args: ${{ matrix.args }}
@@ -187,7 +184,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          TAG="${{ github.ref_type == 'tag' && github.ref_name || 'v1.1.0' }}"
+          TAG="${{ github.ref_type == 'tag' && github.ref_name || 'v1.2.0' }}"
           echo "Uploading APK to release $TAG..."
           gh release upload "$TAG" build-artifacts/leaf-reader-android-arm64.apk --clobber || \
           gh release create "$TAG" build-artifacts/leaf-reader-android-arm64.apk --title "Leaf $TAG" --notes "Leaf $TAG Native Release"

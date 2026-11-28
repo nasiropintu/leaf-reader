@@ -33,6 +33,7 @@ import {
 } from "@/lib/documents";
 
 const PdfReader = lazy(() => import("@/components/PdfReader"));
+const MarkdownDocument = lazy(() => import("@/components/MarkdownDocument"));
 
 const OPEN_SOURCE_CREDITS = [
   { name: "PDF.js", author: "Mozilla", desc: "Industry-standard client-side PDF document parser and rendering canvas." },
@@ -433,6 +434,7 @@ export default function Home() {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
   const [documentFile, setDocumentFile] = useState<LoadedDocument | null>(null);
+  const [markdownSourceView, setMarkdownSourceView] = useState(false);
   const [loadedPdf, setLoadedPdf] = useState<PDFDocumentProxy | null>(null);
   const [recents, setRecents] = useState<RecentDocument[]>(readStoredRecents);
   const [preferences, setPreferences] = useState<Preferences>(readStoredPreferences);
@@ -503,8 +505,13 @@ export default function Home() {
   const workspaceRef = useRef<HTMLElement>(null);
 
   const pageCount = documentFile?.kind === "pdf" ? pdfPageCount : documentFile?.pageCount ?? 0;
+  const isMarkdownDocument = Boolean(documentFile?.kind === "text" && /\.(md|markdown)$/i.test(documentFile.name));
   const isMultipage = Boolean(documentFile && pageCount > 1 && ["pdf", "spreadsheet", "slides", "epub"].includes(documentFile.kind));
   const isTextSearchable = documentFile ? ["text", "spreadsheet", "slides", "epub"].includes(documentFile.kind) : false;
+
+  useEffect(() => {
+    setMarkdownSourceView(false);
+  }, [documentFile?.id]);
 
   useEffect(() => {
     try {
@@ -1066,13 +1073,21 @@ export default function Home() {
         />
       );
     }
-    return (
+    return isMarkdownDocument ? (
+      <div className={`markdown-page ${markdownSourceView ? "markdown-page--source" : ""}`} style={{ "--markdown-zoom": preferences.zoom } as React.CSSProperties}>
+        <Suspense fallback={<div className="reader-message" role="status">Preparing Markdown view…</div>}>
+          <MarkdownDocument source={documentFile.text ?? ""} raw={markdownSourceView} />
+        </Suspense>
+      </div>
+    ) : (
       <article className="text-document" style={{ fontSize: `${18 * preferences.zoom}px` }}>
         <ReadableText text={documentFile.text ?? ""} term={searchTerm} selectedHit={selectedHit} />
       </article>
     );
   }, [
     documentFile,
+    isMarkdownDocument,
+    markdownSourceView,
     preferences,
     currentPage,
     handlePageChange,
@@ -1157,7 +1172,7 @@ export default function Home() {
         </div>
       </header>
 
-      <div className="reader-layout">
+      <div className={`reader-layout ${isMarkdownDocument ? "reader-layout--markdown" : ""}`}>
         <aside
           className={`library-sidebar ${sidebarOpen ? "library-sidebar--open" : ""}`}
           aria-label="Document tools and library"
@@ -1430,7 +1445,7 @@ export default function Home() {
               </div>
             </section>
           ) : (
-            <section className={`active-document ${printAll ? "print-all" : ""}`}>
+            <section className={`active-document ${isMarkdownDocument ? "active-document--markdown" : ""} ${printAll ? "print-all" : ""}`}>
               <div className="document-heading">
                 <div className="document-title-block">
                   <span className="section-eyebrow">NOW READING · {documentFile.format.toUpperCase()}</span>
@@ -1465,7 +1480,7 @@ export default function Home() {
 
               {/* Top-Notch Comprehensive Document Viewer Toolbar */}
               <div
-                className={`reader-toolbar ${isDistractionFree && !toolbarVisible ? "toolbar--hidden" : ""}`}
+                className={`reader-toolbar ${isMarkdownDocument ? "reader-toolbar--markdown" : ""} ${isDistractionFree && !toolbarVisible ? "toolbar--hidden" : ""}`}
                 role="toolbar"
                 aria-label="Document reading controls"
                 onMouseEnter={() => {
@@ -1489,6 +1504,17 @@ export default function Home() {
                 </button>
 
                 <span className="toolbar-divider" />
+
+                {isMarkdownDocument && (
+                  <div className="markdown-view-switch" role="group" aria-label="Markdown view">
+                    <button type="button" className={!markdownSourceView ? "is-selected" : ""} aria-pressed={!markdownSourceView} onClick={() => setMarkdownSourceView(false)}>
+                      <BookOpen size={14} /> Read
+                    </button>
+                    <button type="button" className={markdownSourceView ? "is-selected" : ""} aria-pressed={markdownSourceView} onClick={() => setMarkdownSourceView(true)}>
+                      <FileText size={14} /> Original
+                    </button>
+                  </div>
+                )}
 
                 {/* Page Navigation Suite: First, Prev, Input / Count, Next, Last */}
                 <div className="toolbar-group toolbar-pages">
@@ -1889,7 +1915,7 @@ export default function Home() {
               )}
 
               {/* Reader Viewing Stage */}
-              <div
+      <div
                 className={`reader-stage ${preferences.theme === "night" ? "reader-stage--night" : ""} ${
                   documentFile.kind === "pdf" ? "reader-stage--pdf" : ""
                 }`}
